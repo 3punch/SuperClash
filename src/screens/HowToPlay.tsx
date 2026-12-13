@@ -52,7 +52,8 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           </div>
           <ul className="howto__bullets">
             <li>
-              <strong>A connecting hit always chips 1 HP</strong> — pure walls can&apos;t stalemate forever.
+              <strong>Armour can reduce but not erase a hit.</strong> Aegis Plating absorbs 3 damage yet always
+              lets 1 through, so a wall cannot stalemate forever.
             </li>
             <li>
               <strong>Speed matters.</strong> A {BALANCE.speedEdgeThreshold}+ speed edge grants{' '}

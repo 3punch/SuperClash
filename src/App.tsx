@@ -22,7 +22,7 @@ import { MatchResult } from './screens/MatchResult';
 import { HowToPlay } from './screens/HowToPlay';
 import { createMatch } from './game/engine';
 import { DEFAULT_DECK } from './game/data/heroes';
-import { recordMatch } from './game/storage';
+import { recordHeroPlays, recordMatch } from './game/storage';
 import type { AIDifficulty, FighterState, MatchMode, MatchState, Side } from './game/types';
 
 export type ScreenId =
@@ -67,6 +67,7 @@ export default function App() {
   const [summary, setSummary] = useState<MatchSummary | null>(null);
   const [liveSummary, setLiveSummary] = useState<MatchSummary | null>(null);
   const [draft, setDraft] = useState<DeckDraft | null>(null);
+  const [audioReady, setAudioReady] = useState(false);
   const recordedRef = useRef<string | null>(null);
 
   // Persist settings and keep the audio engine in sync.
@@ -79,6 +80,7 @@ export default function App() {
     const onFirstGesture = () => {
       unlockAudio();
       applyAudioSettings(settings);
+      setAudioReady(true);
     };
     window.addEventListener('pointerdown', onFirstGesture, { once: true });
     window.addEventListener('keydown', onFirstGesture, { once: true });
@@ -91,9 +93,11 @@ export default function App() {
   // Music only during menu-ish screens, to keep the arena dramatic.
   useEffect(() => {
     const wantsMusic = screen !== 'battle' && screen !== 'result';
-    if (wantsMusic && !settings.muted) startMusic();
+    // startMusic() is a no-op until the first user gesture unlocks audio, so
+    // re-run this when that happens or the menu would stay silent.
+    if (wantsMusic && !settings.muted && audioReady) startMusic();
     else stopMusic();
-  }, [screen, settings.muted]);
+  }, [screen, settings.muted, audioReady]);
 
   useEffect(() => () => stopMusic(), []);
 
@@ -182,7 +186,7 @@ export default function App() {
       if (recordedRef.current === final.id) return;
       recordedRef.current = final.id;
       setStats((prev) => {
-        const next = recordMatch(prev, {
+        const withMatch = recordMatch(prev, {
           result,
           mode: final.mode,
           rounds: final.round,
@@ -190,6 +194,8 @@ export default function App() {
           bestHit: p1.bestHit,
           p1Deck: p1.deck,
         });
+        // Per-hero records: count the cards actually fielded, not the deck.
+        const next = recordHeroPlays(withMatch, p1.cardHistory, result === 'win');
         saveStats(next);
         return next;
       });

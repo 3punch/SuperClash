@@ -16,7 +16,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # production bundle in dist/
 npm run preview    # serve the production bundle on :4173
-npm test           # 102 unit tests
+npm test           # 111 unit tests
 npm run lint       # oxlint — 0 warnings, 0 errors
 ```
 
@@ -111,7 +111,7 @@ src/
 │  ├─ data/heroes.ts        The 16-card roster (add heroes here)
 │  ├─ data/abilities.ts     Ability rules text and FX metadata
 │  ├─ data/meta.ts          Class + rarity metadata
-│  └─ __tests__/            102 tests
+│  └─ __tests__/            111 tests
 ├─ components/
 │  ├─ cards/                HeroCard, HeroArt, CardDetail, Stats
 │  ├─ battle/               HealthBar, CombatLog, RoundTracker
@@ -157,8 +157,8 @@ This is covered by unit tests and was audited in a real browser.
 ### Automated
 
 ```
-Test Files  3 passed (3)
-     Tests  102 passed (102)
+Test Files  4 passed (4)
+     Tests  111 passed (111)
 ```
 
 Coverage highlights:

@@ -169,11 +169,19 @@ export function resolveRound(input: RoundInput): RoundResult {
   const initiative: Record<Side, boolean> = { p1: false, p2: false };
   for (const side of SIDES) {
     const self = work[side];
-    if (speedEdge[side] >= BALANCE.speedEdgeThreshold && !foe(side).deniesOpponentInitiative) {
+    const hasSpeedAdvantage = speedEdge[side] >= BALANCE.speedEdgeThreshold;
+    const advantageDenied = foe(side).deniesOpponentInitiative;
+    if (hasSpeedAdvantage && !advantageDenied) {
       initiative[side] = true;
       addBonus(self.atk, 'Initiative', BALANCE.speedBonus);
       self.events.push({ type: 'speed', side, label: 'SPEED ADVANTAGE' });
       self.notes.push(`${self.card.name} won the speed clash (+${BALANCE.speedBonus} ATK).`);
+    }
+    // Voltrex — Static Charge: extra ATK while holding the speed advantage.
+    if (has(self, 'staticcharge') && hasSpeedAdvantage && !advantageDenied) {
+      addBonus(self.atk, 'Static Charge', BALANCE.staticAttack);
+      self.events.push({ type: 'ability', side, abilityId: 'staticcharge', label: ABILITIES.staticcharge.shout });
+      self.notes.push(`${self.card.name}'s Static Charge added ${BALANCE.staticAttack} ATK.`);
     }
   }
 
@@ -510,8 +518,11 @@ export function previewClash(
   let defenderSpeed = defender.speed;
   if (attacker.abilityId === 'frostbind') defenderSpeed -= BALANCE.frostbindSpeed;
   if (defender.abilityId === 'frostbind') attackSpeed -= BALANCE.frostbindSpeed;
-  if (attackSpeed - defenderSpeed >= BALANCE.speedEdgeThreshold && defender.abilityId !== 'precognition') {
+  const speedAdvantage =
+    attackSpeed - defenderSpeed >= BALANCE.speedEdgeThreshold && defender.abilityId !== 'precognition';
+  if (speedAdvantage) {
     attack += BALANCE.speedBonus;
+    if (attacker.abilityId === 'staticcharge') attack += BALANCE.staticAttack;
   }
 
   let defense = attacker.abilityId === 'blinkstrike' ? 0 : defender.defense;

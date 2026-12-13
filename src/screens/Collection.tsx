@@ -107,7 +107,8 @@ export function Collection({
               <div className="collection__record">
                 {record && record.plays > 0 ? (
                   <>
-                    <Sparkles size={11} /> {record.plays} plays · {winrate}% win
+                    <Sparkles size={11} /> {record.plays} {record.plays === 1 ? 'play' : 'plays'} · {winrate}%
+                    win
                   </>
                 ) : (
                   <span className="muted">Not fielded yet</span>

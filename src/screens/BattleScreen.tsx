@@ -23,7 +23,6 @@ import { HealthBar } from '../components/battle/HealthBar';
 import { CombatLog } from '../components/battle/CombatLog';
 import { RoundTracker } from '../components/battle/RoundTracker';
 import { Button } from '../components/common/Buttons';
-import { EnergyCost } from '../components/cards/Stats';
 import { sfx } from '../audio/sound';
 
 type Stage = 'pick' | 'handoff' | 'clash' | 'resolve';
@@ -254,6 +253,8 @@ export function BattleScreen({
   const turnSide: Side = state.mode === 'ai' ? 'p1' : activeSide;
   const fighter = state.fighters[turnSide];
   const hand = fighter.hand;
+  /** During the handoff nobody may see a hand, so the board is not even rendered. */
+  const handHidden = stage === 'handoff';
   const revealed = stage === 'clash' || stage === 'resolve';
   const shownP1Card = revealed && result ? requireHero(result.p1.cardId) : null;
   const shownP2Card = revealed && result ? requireHero(result.p2.cardId) : null;
@@ -363,7 +364,7 @@ export function BattleScreen({
               className={`slotcard ${shownP1Card ? 'is-revealed' : ''} ${
                 p1Committed && !revealed ? 'is-locked' : ''
               }`}
-              data-committed={p1Committed ? p1Committed.id : undefined}
+              data-committed={p1Committed && p1MaySeeOwnCard ? p1Committed.id : undefined}
             >
               {shownP1Card ? (
                 <HeroCardView card={shownP1Card} size="md" showAbility={false} />
@@ -501,7 +502,10 @@ export function BattleScreen({
                     Player {activeSide === 'p1' ? '1' : '2'}
                   </span>
                 ) : (
-                  <EnergyCost cost={0} free={false} />
+                  <span className="battle__pchip">
+                    <i className="battle__pdot battle__pdot--p1" />
+                    {p1.name}
+                  </span>
                 )}
                 <span className="battle__handlabel">
                   {hand.length} in hand · {cardsToDraw(turnSide)} to draw
@@ -521,7 +525,12 @@ export function BattleScreen({
             </div>
 
             <div className="battle__hand">
-              {hand.map((id, index) => {
+              {handHidden ? (
+                <p className="battle__noCards">
+                  Player 1&apos;s pick is sealed — pass the device to Player 2.
+                </p>
+              ) : null}
+              {!handHidden && hand.map((id, index) => {
                 const card = requireHero(id);
                 const playability = canPlay(fighter, id);
                 const blocked = !playability.ok || stage !== 'pick';
@@ -548,7 +557,7 @@ export function BattleScreen({
                   </div>
                 );
               })}
-              {hand.length === 0 ? <p className="battle__noCards">No cards left in hand.</p> : null}
+              {!handHidden && hand.length === 0 ? <p className="battle__noCards">No cards left in hand.</p> : null}
             </div>
           </>
         )}

@@ -9,7 +9,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
     id: 'aegis',
     name: 'Aegis Plating',
     kind: 'onDefend',
-    rules: 'Whenever Ironclad is hit, the incoming damage is reduced by 3 (to a minimum of 0).',
+    rules: 'Whenever Ironclad is hit, the incoming damage is reduced by 3, but a connecting hit always chips through at least 1.',
     shout: 'AEGIS!',
     icon: 'ShieldCheck',
     color: '#7dd3fc',

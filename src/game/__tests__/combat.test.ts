@@ -271,8 +271,24 @@ describe('special abilities', () => {
   });
 
   it('Static Charge grants attack when holding the speed edge', () => {
+    // Voltrex 8 SPD vs Sentinel 5 SPD → edge 3: initiative AND Static Charge.
     const result = clash('voltrex', 'sentinel');
-    expect(result.p1.speedBonus).toBeGreaterThan(0);
+    expect(result.p1.speedBonus).toBe(BALANCE.speedBonus);
+    const staticBonus = result.p1.attackBonuses.find((b) => b.label === 'Static Charge')?.value ?? 0;
+    expect(staticBonus).toBe(BALANCE.staticAttack);
+    expect(result.p1.effectiveAttack).toBe(6 + BALANCE.speedBonus + BALANCE.staticAttack);
+    expect(result.p1.events.some((e) => e.type === 'ability' && e.abilityId === 'staticcharge')).toBe(true);
+  });
+
+  it('Static Charge stays off without a speed edge', () => {
+    // Voltrex 8 SPD vs Arcwraith 8 SPD → no advantage.
+    const result = clash('voltrex', 'arcwraith');
+    expect(result.p1.attackBonuses.some((b) => b.label === 'Static Charge')).toBe(false);
+  });
+
+  it('Precognition denies Static Charge', () => {
+    const result = clash('voltrex', 'oracle');
+    expect(result.p1.attackBonuses.some((b) => b.label === 'Static Charge')).toBe(false);
   });
 });
 
